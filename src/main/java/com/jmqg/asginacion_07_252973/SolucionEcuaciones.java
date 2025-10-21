@@ -126,8 +126,75 @@ public class SolucionEcuaciones {
         return copia;
     }
 
-    private void registrarPaso(double[][] matriz, String descripcion) {
+private void registrarPaso(double[][] matriz, String descripcion) {
+    if (matriz == null || matriz.length == 0) {
+        listaMatrices.add(new double[0][0]);
+    } else {
         listaMatrices.add(copiarMatriz(matriz));
-        listaDescripciones.add(descripcion);
+    }
+    listaDescripciones.add(descripcion);
+}
+    
+public double[] metodoGaussSeidel(double[][] matrizOriginal, double tolerancia, int iterMax) {
+    listaMatrices.clear();
+    listaDescripciones.clear();
+
+    int n = matrizOriginal.length;
+    double[][] matriz = copiarMatriz(matrizOriginal);
+    double[] x = new double[n]; // Aproximaciones actuales
+    double[] xPrevio = new double[n]; // Aproximaciones anteriores
+
+    // Inicializamos en 0
+    for (int i = 0; i < n; i++) {
+        x[i] = 0;
+    }
+
+    boolean convergencia = false;
+    int iter = 0;
+
+    while (!convergencia && iter < iterMax) {
+        iter++;
+        System.arraycopy(x, 0, xPrevio, 0, n);
+
+        for (int i = 0; i < n; i++) {
+            double suma = matriz[i][n];
+            for (int j = 0; j < n; j++) {
+                if (j != i) {
+                    suma -= matriz[i][j] * x[j];
+                }
+            }
+            if (matriz[i][i] == 0) {
+                throw new ArithmeticException("Coeficiente diagonal cero en la fila " + (i + 1));
+            }
+            x[i] = suma / matriz[i][i];
+        }
+
+        // Calcular errores y registrar iteración
+        double[][] estado = new double[1][n * 2]; // columnas: x y errores
+        double maxError = 0;
+
+        for (int i = 0; i < n; i++) {
+            double error = Math.abs((x[i] - xPrevio[i]) / (x[i] == 0 ? 1 : x[i]));
+            estado[0][i] = x[i];
+            estado[0][i + n] = error;
+            if (error > maxError) {
+                maxError = error;
+            }
+        }
+
+        registrarPaso(estado, "Iteración " + iter + " - Error máximo: " + String.format("%.6f", maxError));
+
+        if (maxError < tolerancia) {
+            convergencia = true;
+        }
+    }
+
+    if (!convergencia) {
+        registrarPaso(null, "El método no convergió tras " + iterMax + " iteraciones.");
+    } else {
+        registrarPaso(null, "Solución final alcanzada en " + iter + " iteraciones.");
+    }
+
+    return x;
     }
 }
