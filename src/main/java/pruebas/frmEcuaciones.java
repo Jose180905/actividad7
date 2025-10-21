@@ -4,9 +4,9 @@
  */
 package pruebas;
 
+import com.jmqg.asginacion_07_252973.SolucionEcuaciones;
 import java.util.List;
 import javax.swing.JOptionPane;
-import com.jmqg.asginacion_07_252973.SolucionEcuaciones;
 
 public class frmEcuaciones extends javax.swing.JFrame {
 
@@ -14,23 +14,6 @@ public class frmEcuaciones extends javax.swing.JFrame {
 
     public frmEcuaciones() {
         initComponents();
-        inicializarTextFields();
-    }
-    
-    private void inicializarTextFields() {
-        String cero = "0.000000";
-        txt1.setText(cero);
-        txt2.setText(cero);
-        txt3.setText(cero);
-        txt4.setText(cero);
-        txt5.setText(cero);
-        txt6.setText(cero);
-        txt7.setText(cero);
-        txt8.setText(cero);
-        txt9.setText(cero);
-        txt10.setText(cero);
-        txt11.setText(cero);
-        txt12.setText(cero);
     }
     
     
@@ -106,7 +89,7 @@ public class frmEcuaciones extends javax.swing.JFrame {
         txtResultado.setRows(5);
         jScrollPane1.setViewportView(txtResultado);
 
-        btnGaussS.setText("RESOLVER CON GAUSS SEIDEL");
+        btnGaussS.setText("USAR EL METODO GAUSS SEIDEL");
         btnGaussS.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnGaussSActionPerformed(evt);
@@ -208,192 +191,98 @@ public class frmEcuaciones extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    
-   
-    private double[][] construirMatriz() {
-        double[][] matriz = new double[3][4];
-
+     private double[][] construirMatriz() {
         try {
-            matriz[0][0] = Double.parseDouble(txt1.getText());
-            matriz[0][1] = Double.parseDouble(txt2.getText());
-            matriz[0][2] = Double.parseDouble(txt3.getText());
-            matriz[0][3] = Double.parseDouble(txt10.getText());
-            
-            matriz[1][0] = Double.parseDouble(txt4.getText());
-            matriz[1][1] = Double.parseDouble(txt5.getText());
-            matriz[1][2] = Double.parseDouble(txt6.getText());
-            matriz[1][3] = Double.parseDouble(txt11.getText());
-
-            matriz[2][0] = Double.parseDouble(txt7.getText());
-            matriz[2][1] = Double.parseDouble(txt8.getText());
-            matriz[2][2] = Double.parseDouble(txt9.getText());
-            matriz[2][3] = Double.parseDouble(txt12.getText());
-
+            return new double[][]{
+                {Double.parseDouble(txt1.getText()), Double.parseDouble(txt2.getText()), Double.parseDouble(txt3.getText()), Double.parseDouble(txt4.getText())},
+                {Double.parseDouble(txt5.getText()), Double.parseDouble(txt6.getText()), Double.parseDouble(txt7.getText()), Double.parseDouble(txt8.getText())},
+                {Double.parseDouble(txt9.getText()), Double.parseDouble(txt10.getText()), Double.parseDouble(txt11.getText()), Double.parseDouble(txt12.getText())}
+            };
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Por favor ingrese solo valores numéricos válidos en todos los campos.", "Error de entrada", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Por favor ingresa solo números válidos", "Error", JOptionPane.ERROR_MESSAGE);
             return null;
         }
-
-        return matriz;
     }
-
-    private void mostrarMatriz(double[][] matriz) {
+     
+     private void mostrarMatriz(double[][] matriz) {
         for (double[] fila : matriz) {
             for (double val : fila) {
-                txtResultado.append(String.format("%10.6f", val)); 
+                txtResultado.append(String.format("%10.6f", val));
             }
             txtResultado.append("\n");
         }
     }
+     
+     
     
-    private void txt2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txt2ActionPerformed
+    
+    private void btnGaussJActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGaussJActionPerformed
+      double[][] matriz = construirMatriz();
+        if (matriz == null) return;
+
+        try {
+            SolucionEcuaciones solver = new SolucionEcuaciones();
+            double[] resultado = solver.gaussJordan(matriz);
+            txtResultado.setText("Método de Gauss-Jordan\n");
+
+            for (int i = 0; i < resultado.length; i++) {
+                txtResultado.append("x" + (i + 1) + " = " + String.format("%.6f", resultado[i]) + "\n");
+            }
+
+            txtResultado.append("\nProcedimiento:\n");
+            List<double[][]> pasos = solver.obtenerMatrices();
+            List<String> desc = solver.obtenerDescripciones();
+            for (int i = 0; i < pasos.size(); i++) {
+                txtResultado.append("\nPaso " + (i + 1) + ": " + desc.get(i) + "\n");
+                mostrarMatriz(pasos.get(i));
+            }
+
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.SEVERE, "Error en Gauss-Jordan: ", e);
+            txtResultado.setText("Error al calcular con Gauss-Jordan: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnGaussJActionPerformed
+
+    private void btnGaussActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGaussActionPerformed
+         double[][] matriz = construirMatriz();
+        if (matriz == null) return;
+
+        try {
+            SolucionEcuaciones solver = new SolucionEcuaciones();
+            double[] resultado = solver.eliminacionGauss(matriz);
+            txtResultado.setText("Método de Eliminación de Gauss\n");
+
+            for (int i = 0; i < resultado.length; i++) {
+                txtResultado.append("x" + (i + 1) + " = " + String.format("%.6f", resultado[i]) + "\n");
+            }
+
+            txtResultado.append("\nProcedimiento:\n");
+            List<double[][]> pasos = solver.obtenerMatrices();
+            List<String> desc = solver.obtenerDescripciones();
+            for (int i = 0; i < pasos.size(); i++) {
+                txtResultado.append("\nPaso " + (i + 1) + ": " + desc.get(i) + "\n");
+                mostrarMatriz(pasos.get(i));
+            }
+
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.SEVERE, "Error en Gauss: ", e);
+            txtResultado.setText("Error al calcular con Gauss: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnGaussActionPerformed
 
     private void txt11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt11ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txt11ActionPerformed
 
-    private void btnGaussActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGaussActionPerformed
-     double[][] matriz = construirMatriz();
-    if (matriz == null) return;
-
-    try {
-        SolucionEcuaciones solver = new SolucionEcuaciones();
-        double[] resultado = solver.eliminacionGauss(matriz);
-
-        txtResultado.setText("Método de Eliminación de Gauss\n\n");
-        txtResultado.append("Solución final:\n");
-        for (int i = 0; i < resultado.length; i++) {
-            txtResultado.append("x" + (i + 1) + " = " + String.format("%.6f", resultado[i]) + "\n");
-        }
-
-        txtResultado.append("\nProcedimiento (matrices paso a paso):\n");
-
-        // Obtener los pasos registrados
-        List<double[][]> pasos = solver.obtenerMatrices();
-        List<String> desc = solver.obtenerDescripciones();
-
-        for (int i = 0; i < pasos.size(); i++) {
-            txtResultado.append("\nPaso " + (i + 1) + ": " + desc.get(i) + "\n");
-            double[][] m = pasos.get(i);
-
-            // Mostrar encabezado (variables y término independiente)
-            txtResultado.append(String.format("%10s", ""));
-            for (int c = 0; c < m[0].length; c++) {
-                txtResultado.append(String.format("%10s", (c < m[0].length - 1 ? "x" + (c + 1) : "b")));
-            }
-            txtResultado.append("\n");
-
-            // Mostrar cada fila de la matriz
-            for (int f = 0; f < m.length; f++) {
-                txtResultado.append(String.format("%10s", "F" + (f + 1)));
-                for (int c = 0; c < m[f].length; c++) {
-                    txtResultado.append(String.format("%10.4f", m[f][c]));
-                }
-                txtResultado.append("\n");
-            }
-        }
-
-    } catch (Exception e) {
-        logger.log(java.util.logging.Level.SEVERE, "Error en Gauss: ", e);
-        txtResultado.setText("Error al calcular con Gauss: " + e.getMessage());
-        JOptionPane.showMessageDialog(this, 
-                "Ocurrió un error durante la eliminación de Gauss.", 
-                "Error de Cálculo", JOptionPane.ERROR_MESSAGE);
-    }
-    }//GEN-LAST:event_btnGaussActionPerformed
-
-    private void btnGaussJActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGaussJActionPerformed
- double[][] matriz = construirMatriz();
-    if (matriz == null) return;
-
-    try {
-        SolucionEcuaciones solver = new SolucionEcuaciones();
-        double[] resultado = solver.gaussJordan(matriz);
-
-        txtResultado.setText("Método de Gauss–Jordan\n\n");
-        txtResultado.append("Solución final:\n");
-        for (int i = 0; i < resultado.length; i++) {
-            txtResultado.append("x" + (i + 1) + " = " + String.format("%.6f", resultado[i]) + "\n");
-        }
-
-        txtResultado.append("\nProcedimiento (matrices paso a paso):\n");
-
-        // Obtener los pasos y descripciones
-        List<double[][]> pasos = solver.obtenerMatrices();
-        List<String> desc = solver.obtenerDescripciones();
-
-        for (int i = 0; i < pasos.size(); i++) {
-            txtResultado.append("\nPaso " + (i + 1) + ": " + desc.get(i) + "\n");
-            double[][] m = pasos.get(i);
-
-            // Mostrar matriz en formato tabular
-            txtResultado.append(String.format("%10s", ""));
-            for (int c = 0; c < m[0].length; c++) {
-                txtResultado.append(String.format("%10s", (c < m[0].length - 1 ? "x" + (c + 1) : "b")));
-            }
-            txtResultado.append("\n");
-
-            for (int f = 0; f < m.length; f++) {
-                txtResultado.append(String.format("%10s", "F" + (f + 1)));
-                for (int c = 0; c < m[f].length; c++) {
-                    txtResultado.append(String.format("%10.4f", m[f][c]));
-                }
-                txtResultado.append("\n");
-            }
-        }
-
-    } catch (Exception e) {
-        logger.log(java.util.logging.Level.SEVERE, "Error en Gauss-Jordan: ", e);
-        txtResultado.setText("Error al calcular con Gauss-Jordan: " + e.getMessage());
-        JOptionPane.showMessageDialog(this, 
-                "Ocurrió un error durante la eliminación de Gauss-Jordan.", 
-                "Error de Cálculo", JOptionPane.ERROR_MESSAGE);
-    }
-    }//GEN-LAST:event_btnGaussJActionPerformed
+    private void txt2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txt2ActionPerformed
 
     private void btnGaussSActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGaussSActionPerformed
-            double[][] matriz = construirMatriz();
-    if (matriz == null) return;
-
-    try {
-        SolucionEcuaciones solver = new SolucionEcuaciones();
-        double[] resultado = solver.metodoGaussSeidel(matriz, 0.001, 100);
-
-        txtResultado.setText("Método de Gauss-Seidel\n\n");
-        txtResultado.append("Solución final:\n");
-        for (int i = 0; i < resultado.length; i++) {
-            txtResultado.append("x" + (i + 1) + " = " + String.format("%.6f", resultado[i]) + "\n");
-        }
-
-        txtResultado.append("\nIteraciones y errores:\n");
-        txtResultado.append(String.format("%-12s%-12s%-12s%-12s%-12s%-12s\n", "x1", "x2", "x3", "ε1", "ε2", "ε3"));
-        txtResultado.append("-------------------------------------------------------------------------------\n");
-
-        List<double[][]> pasos = solver.obtenerMatrices();
-        List<String> desc = solver.obtenerDescripciones();
-
-        for (int i = 0; i < pasos.size(); i++) {
-            double[][] iter = pasos.get(i);
-
-  
-            if (iter.length > 0 && iter[0].length >= 6) {
-                double[] fila = iter[0];
-                txtResultado.append(String.format("%-12.4f%-12.4f%-12.4f%-12.4f%-12.4f%-12.4f\n",
-                        fila[0], fila[1], fila[2], fila[3], fila[4], fila[5]));
-            } else {
-                txtResultado.append("\n" + desc.get(i) + "\n");
-            }
-        }
-
-    } catch (Exception e) {
-        e.printStackTrace();
-        txtResultado.setText("Error al calcular con Gauss-Seidel: " + e.getMessage());
-        JOptionPane.showMessageDialog(this, "Ocurrió un error durante el método de Gauss-Seidel.", 
-                                      "Error de Cálculo", JOptionPane.ERROR_MESSAGE);
-    }
+     frmSeidel ventana = new frmSeidel(this);
+    ventana.setVisible(true);
     }//GEN-LAST:event_btnGaussSActionPerformed
+
 
     /**
      * @param args the command line arguments
@@ -453,4 +342,22 @@ public class frmEcuaciones extends javax.swing.JFrame {
     private javax.swing.JTextField txt9;
     private javax.swing.JTextArea txtResultado;
     // End of variables declaration//GEN-END:variables
+
+public void mostrarResultadoSeidel(String texto) {
+    txtResultado.setText(texto);
+}
+
+public void agregarResultadoSeidel(String texto) {
+    txtResultado.append(texto);
+}
+
+public void mostrarResultadoSeidel(double[] resultado, List<double[][]> pasos, List<String> desc) {
+    txtResultado.setText("Método de Gauss–Seidel (20×20)\n\n");
+    txtResultado.append("Solución final:\n");
+    for (int i = 0; i < resultado.length; i++) {
+        txtResultado.append(String.format("x%d = %.6f\n", i + 1, resultado[i]));
+    }
+}
+
+
 }

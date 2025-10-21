@@ -1,200 +1,140 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.jmqg.asginacion_07_252973;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class SolucionEcuaciones {
 
-    private List<double[][]> listaMatrices;
-    private List<String> listaDescripciones;
+    private final List<double[][]> matrices = new ArrayList<>();
+    private final List<String> descripciones = new ArrayList<>();
 
-    public SolucionEcuaciones() {
-        listaMatrices = new ArrayList<>();
-        listaDescripciones = new ArrayList<>();
-    }
+    // 🔹 NUEVAS LISTAS para guardar las iteraciones y errores de Gauss–Seidel
+    private final List<double[]> iteraciones = new ArrayList<>();
+    private final List<double[]> errores = new ArrayList<>();
 
-    public List<double[][]> obtenerMatrices() {
-        return listaMatrices;
-    }
+    public List<double[][]> obtenerMatrices() { return matrices; }
+    public List<String> obtenerDescripciones() { return descripciones; }
 
-    public List<String> obtenerDescripciones() {
-        return listaDescripciones;
-    }
+    // 🔹 NUEVOS MÉTODOS para acceder desde frmSeidel
+    public List<double[]> obtenerIteraciones() { return iteraciones; }
+    public List<double[]> obtenerErrores() { return errores; }
 
-    public double[] eliminacionGauss(double[][] matrizOriginal) {
-        listaMatrices.clear();
-        listaDescripciones.clear();
+    public double[] eliminacionGauss(double[][] matriz) {
+        matrices.clear();
+        descripciones.clear();
 
-        int n = matrizOriginal.length;
-        double[][] matriz = copiarMatriz(matrizOriginal);
-        double[] solucion = new double[n];
-
-        registrarPaso(matriz, "Matriz inicial");
-
-        for (int columna = 0; columna < n - 1; columna++) {
-            realizarPivoteo(matriz, columna);
-            registrarPaso(matriz, "Pivoteo en columna " + (columna + 1));
-
-            for (int fila = columna + 1; fila < n; fila++) {
-                double coef = matriz[fila][columna] / matriz[columna][columna];
-                for (int k = columna; k <= n; k++) {
-                    matriz[fila][k] -= coef * matriz[columna][k];
-                }
-            }
-
-            registrarPaso(matriz, "Eliminación hacia adelante en columna " + (columna + 1));
-        }
-
-        for (int i = n - 1; i >= 0; i--) {
-            double suma = 0;
-            for (int j = i + 1; j < n; j++) {
-                suma += matriz[i][j] * solucion[j];
-            }
-            solucion[i] = (matriz[i][n] - suma) / matriz[i][i];
-        }
-
-        registrarPaso(matriz, "Sustitución hacia atrás (solución final)");
-        return solucion;
-    }
-
-    public double[] gaussJordan(double[][] matrizOriginal) {
-        listaMatrices.clear();
-        listaDescripciones.clear();
-
-        int n = matrizOriginal.length;
-        double[][] matriz = copiarMatriz(matrizOriginal);
-        registrarPaso(matriz, "Matriz inicial");
-
-        for (int fila = 0; fila < n; fila++) {
-            realizarPivoteo(matriz, fila);
-
-            double pivote = matriz[fila][fila];
-            for (int col = 0; col <= n; col++) {
-                matriz[fila][col] /= pivote;
-            }
-            registrarPaso(matriz, "Normalizar fila " + (fila + 1));
-
-            for (int otraFila = 0; otraFila < n; otraFila++) {
-                if (otraFila != fila) {
-                    double factor = matriz[otraFila][fila];
-                    for (int col = 0; col <= n; col++) {
-                        matriz[otraFila][col] -= factor * matriz[fila][col];
-                    }
-                }
-            }
-
-            registrarPaso(matriz, "Eliminación columna " + (fila + 1));
-        }
-
-        double[] solucion = new double[n];
-        for (int i = 0; i < n; i++) {
-            solucion[i] = matriz[i][n];
-        }
-        registrarPaso(matriz, "Solución final");
-
-        return solucion;
-    }
-
-    private void realizarPivoteo(double[][] matriz, int columna) {
         int n = matriz.length;
-        int filaMax = columna;
 
-        for (int fila = columna + 1; fila < n; fila++) {
-            if (Math.abs(matriz[fila][columna]) > Math.abs(matriz[filaMax][columna])) {
-                filaMax = fila;
-            }
-        }
-
-        if (filaMax != columna) {
-            double[] tmp = matriz[columna];
-            matriz[columna] = matriz[filaMax];
-            matriz[filaMax] = tmp;
-        }
-    }
-
-    private double[][] copiarMatriz(double[][] matriz) {
-        int filas = matriz.length;
-        int cols = matriz[0].length;
-        double[][] copia = new double[filas][cols];
-        for (int i = 0; i < filas; i++) {
-            System.arraycopy(matriz[i], 0, copia[i], 0, cols);
-        }
-        return copia;
-    }
-
-private void registrarPaso(double[][] matriz, String descripcion) {
-    if (matriz == null || matriz.length == 0) {
-        listaMatrices.add(new double[0][0]);
-    } else {
-        listaMatrices.add(copiarMatriz(matriz));
-    }
-    listaDescripciones.add(descripcion);
-}
-    
-public double[] metodoGaussSeidel(double[][] matrizOriginal, double tolerancia, int iterMax) {
-    listaMatrices.clear();
-    listaDescripciones.clear();
-
-    int n = matrizOriginal.length;
-    double[][] matriz = copiarMatriz(matrizOriginal);
-    double[] x = new double[n]; // Aproximaciones actuales
-    double[] xPrevio = new double[n]; // Aproximaciones anteriores
-
-    // Inicializamos en 0
-    for (int i = 0; i < n; i++) {
-        x[i] = 0;
-    }
-
-    boolean convergencia = false;
-    int iter = 0;
-
-    while (!convergencia && iter < iterMax) {
-        iter++;
-        System.arraycopy(x, 0, xPrevio, 0, n);
-
-        for (int i = 0; i < n; i++) {
-            double suma = matriz[i][n];
-            for (int j = 0; j < n; j++) {
-                if (j != i) {
-                    suma -= matriz[i][j] * x[j];
+        for (int k = 0; k < n - 1; k++) {
+            for (int i = k + 1; i < n; i++) {
+                double factor = matriz[i][k] / matriz[k][k];
+                for (int j = k; j <= n; j++) {
+                    matriz[i][j] -= factor * matriz[k][j];
                 }
             }
-            if (matriz[i][i] == 0) {
-                throw new ArithmeticException("Coeficiente diagonal cero en la fila " + (i + 1));
-            }
+            matrices.add(copiarMatriz(matriz));
+            descripciones.add("Eliminación en la columna " + (k + 1));
+        }
+
+        double[] x = new double[n];
+        for (int i = n - 1; i >= 0; i--) {
+            double suma = matriz[i][n];
+            for (int j = i + 1; j < n; j++) suma -= matriz[i][j] * x[j];
             x[i] = suma / matriz[i][i];
         }
 
-        // Calcular errores y registrar iteración
-        double[][] estado = new double[1][n * 2]; // columnas: x y errores
-        double maxError = 0;
+        return x;
+    }
+
+    public double[] gaussJordan(double[][] matriz) {
+        matrices.clear();
+        descripciones.clear();
+
+        int n = matriz.length;
 
         for (int i = 0; i < n; i++) {
-            double error = Math.abs((x[i] - xPrevio[i]) / (x[i] == 0 ? 1 : x[i]));
-            estado[0][i] = x[i];
-            estado[0][i + n] = error;
-            if (error > maxError) {
-                maxError = error;
+            double pivote = matriz[i][i];
+            for (int j = 0; j <= n; j++) matriz[i][j] /= pivote;
+
+            for (int k = 0; k < n; k++) {
+                if (k != i) {
+                    double factor = matriz[k][i];
+                    for (int j = 0; j <= n; j++) matriz[k][j] -= factor * matriz[i][j];
+                }
             }
+
+            matrices.add(copiarMatriz(matriz));
+            descripciones.add("Normalización y eliminación en fila " + (i + 1));
         }
 
-        registrarPaso(estado, "Iteración " + iter + " - Error máximo: " + String.format("%.6f", maxError));
+        double[] x = new double[n];
+        for (int i = 0; i < n; i++) x[i] = matriz[i][n];
+        return x;
+    }
 
-        if (maxError < tolerancia) {
+    public double[] metodoGaussSeidel(double[][] matriz, double tolerancia, int iterMax) {
+        matrices.clear();
+        descripciones.clear();
+        iteraciones.clear();
+        errores.clear();
+
+        int n = matriz.length;
+        double[] x = new double[n];
+        double[] xPrevio = new double[n];
+        double[] error = new double[n];
+
+        Arrays.fill(x, 0);
+        Arrays.fill(xPrevio, 0);
+
+        boolean convergencia = false;
+        int iter = 0;
+
+        while (!convergencia && iter < iterMax) {
+            iter++;
+            for (int i = 0; i < n; i++) {
+                double suma = matriz[i][n];
+                for (int j = 0; j < n; j++) {
+                    if (j != i) suma -= matriz[i][j] * x[j];
+                }
+                x[i] = suma / matriz[i][i];
+            }
+
+            // Calcular errores
             convergencia = true;
+            for (int i = 0; i < n; i++) {
+                error[i] = Math.abs(x[i] - xPrevio[i]);
+                if (error[i] > tolerancia) convergencia = false;
+            }
+
+            // Guardar copia de cada iteración y sus errores
+            iteraciones.add(Arrays.copyOf(x, n));
+            errores.add(Arrays.copyOf(error, n));
+
+            // Guardar también en matrices (para compatibilidad)
+            double[][] fila = new double[1][2 * n];
+            for (int i = 0; i < n; i++) {
+                fila[0][i] = x[i];
+                fila[0][i + n] = error[i];
+            }
+            matrices.add(fila);
+            descripciones.add("Iteración " + iter);
+
+            System.arraycopy(x, 0, xPrevio, 0, n);
         }
+
+        if (convergencia)
+            descripciones.add("✅ Convergió en " + iter + " iteraciones.");
+        else
+            descripciones.add("⚠️ No convergió tras " + iterMax + " iteraciones.");
+
+        return x;
     }
 
-    if (!convergencia) {
-        registrarPaso(null, "El método no convergió tras " + iterMax + " iteraciones.");
-    } else {
-        registrarPaso(null, "Solución final alcanzada en " + iter + " iteraciones.");
-    }
-
-    return x;
+    private double[][] copiarMatriz(double[][] original) {
+        double[][] copia = new double[original.length][original[0].length];
+        for (int i = 0; i < original.length; i++)
+            System.arraycopy(original[i], 0, copia[i], 0, original[i].length);
+        return copia;
     }
 }

@@ -219,7 +219,7 @@
     </Container>
     <Component class="javax.swing.JButton" name="btnGaussS">
       <Properties>
-        <Property name="text" type="java.lang.String" value="RESOLVER CON GAUSS SEIDEL"/>
+        <Property name="text" type="java.lang.String" value="USAR EL METODO GAUSS SEIDEL"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnGaussSActionPerformed"/>
